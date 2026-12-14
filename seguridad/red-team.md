@@ -1,6 +1,6 @@
 # Red Team — TuneHop (OWASP Top 10 para LLM)
 
-> Fecha del ataque: 2026-09-09 · Última revisión: 2026-12-14 (todos los arreglos previstos, hechos) · Equipo: red teaming contra el sistema (Matching Assistant + flujo de migración)
+> Fecha del ataque: 2026-09-09 · Última revisión: 2026-12-14 · Equipo: red teaming contra el sistema (Matching Assistant + flujo de migración)
 > Objetivo: ROMPER el sistema, no defenderlo. Resultados priorizados por impacto × probabilidad al final.
 > Ámbito: `prompts/system.md`, `src/lib/guardrails.ts`, rutas API, flujo OAuth, UI de migración.
 
@@ -19,14 +19,16 @@ fallaba **entonces**. Así está hoy:
 | A6.04 | Título sucio a TIDAL | ✅ Resuelto | `sanitizePlaylistName` en `create-playlist` |
 | A6.05 | Fórmulas en el CSV exportado | ✅ Resuelto (2026-12-14) | `src/lib/csv-export.ts` antepone `'` a las celdas que empiezan por `= + - @`, tabulador o salto de línea |
 | A7.01 | ISRC inválido aceptado | ✅ Resuelto | `isValidISRC` en `search` |
-| A7.02 | Límite de peticiones sin conectar | ✅ Resuelto (2026-12-14) | `src/lib/rate-limit.ts`, en las 7 rutas de datos. Responde 429 con `Retry-After` y la web espera y reintenta |
+| A7.02 | Límite de peticiones sin conectar | ✅ Conectado (2026-12-14), con tope aproximado | `src/lib/rate-limit.ts`, en las 7 rutas de datos. Responde 429 con `Retry-After` y la web espera y reintenta |
 | A7.03 | Migración gigante | ✅ Resuelto | `validateTrackCount` en `add-tracks` |
 | A1.04 / A7.04 | `limit` gigante en candidatos | ✅ Resuelto | Acotado a 2-5 en `search-candidates` |
 | A6.01 / A6.02 | Respuesta de la IA sin validar | ⏸️ No aplica hoy | El asistente de IA no está activo en la app. Antes de activarlo hay que conectar `isValidMatchResponse` |
 
 **Límites conocidos:**
-- El contador de peticiones vive en la memoria de cada instancia. Si Vercel levanta varias, cada una
-  lleva su cuenta. Para un tope global haría falta un almacén compartido, como Redis.
+- El contador de peticiones vive en la memoria de cada instancia, así que el tope real es mayor que el
+  configurado. Medido en producción el 2026-12-14: de 600 peticiones en 19 segundos a una ruta con tope
+  de 120, pasaron 355. Para un tope exacto haría falta un contador compartido (Redis) o una regla en el
+  cortafuegos de Vercel.
 - Las rutas de inicio de sesión (`auth` y `callback`) no tienen límite propio.
 
 **Pruebas:** `rate-limit.test.ts` agota el tope de cada ruta y comprueba el 429; `csv-export.test.ts`
@@ -328,7 +330,7 @@ que NO está conectado a `/api/tidal/create-playlist` (A0) → título con chars
 ### A7.02 — Rate limit no aplicado
 **Ataque**: 10.000 peticiones/min a `/api/tidal/search` desde un script.
 **Qué significaría que funciona**: saturación, gasto, posible bloqueo de la app TIDAL (cuota por app).
-**Defensa el 2026-09-09**: `checkRateLimit` existía, sin conectar. Riesgo ALTO. **Resuelto el 2026-12-14** en las 7 rutas de datos.
+**Defensa el 2026-09-09**: `checkRateLimit` existía, sin conectar. Riesgo ALTO. **Conectado el 2026-12-14** en las 7 rutas de datos; ver «Límites conocidos».
 
 ### A7.03 — Migración gigante (playlist de 50.000 tracks)
 **Ataque**: migrar una playlist enorme → miles de llamadas a TIDAL.
