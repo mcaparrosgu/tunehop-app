@@ -1,18 +1,18 @@
 import { searchTrackByISRC } from "@/lib/tidal";
-import { isValidISRC, checkRateLimit } from "@/lib/guardrails";
+import { isValidISRC } from "@/lib/guardrails";
 import { logStart } from "@/lib/logger";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function GET(request: Request) {
   const done = logStart("/api/tidal/search", request);
   const url = new URL(request.url);
   const isrc = url.searchParams.get("isrc");
 
-  // Rate limit: 60 búsquedas/min por IP (evita abuso de cuota TIDAL)
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  const rl = checkRateLimit(`search:${ip}`, 60, 60_000);
-  if (!rl.allowed) {
+  // Guardrail: límite de peticiones por IP
+  const limited = enforceRateLimit(request, "tidal-search");
+  if (limited) {
     done(429, { error: "rate_limited" });
-    return Response.json({ error: "Demasiadas peticiones. Inténtalo en un minuto." }, { status: 429 });
+    return limited;
   }
 
   if (!isrc) {

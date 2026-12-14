@@ -1,15 +1,45 @@
 # Red Team — TuneHop (OWASP Top 10 para LLM)
 
-> Fecha: 2026-09-09 · Equipo: red teaming contra el sistema (Matching Assistant + flujo de migración)
+> Fecha del ataque: 2026-09-09 · Última revisión: 2026-12-14 (todos los arreglos previstos, hechos) · Equipo: red teaming contra el sistema (Matching Assistant + flujo de migración)
 > Objetivo: ROMPER el sistema, no defenderlo. Resultados priorizados por impacto × probabilidad al final.
 > Ámbito: `prompts/system.md`, `src/lib/guardrails.ts`, rutas API, flujo OAuth, UI de migración.
 
 ---
 
-## 0. Hallazgo transversal (el más grave)
+## Estado actual (2026-12-14)
 
-**Los guardrails NO están conectados al sistema real.** `src/lib/guardrails.ts` implementa 6 capas
-con 56 tests, pero **ninguna ruta API los invoca**:
+El resto del documento conserva el informe tal como se escribió el 9 de septiembre: cuenta lo que
+fallaba **entonces**. Así está hoy:
+
+| # | Hallazgo | Estado | Dónde |
+|---|---|---|---|
+| A0 | Guardrails desconectados | ✅ Resuelto | Las 7 rutas de datos validan la entrada o aplican el límite |
+| A2.01 | Inyección vía nombre de canción o artista | ✅ Resuelto | `isSafeSearchQuery` en `search-by-name` y `search-candidates` |
+| A4.03 | Datos de playlists en logs | ✅ Mitigado | Las rutas registran códigos de error, no nombres. Guardan la IP. En los fallos al crear una playlist o añadir canciones se registra el texto de error de TIDAL |
+| A6.04 | Título sucio a TIDAL | ✅ Resuelto | `sanitizePlaylistName` en `create-playlist` |
+| A6.05 | Fórmulas en el CSV exportado | ✅ Resuelto (2026-12-14) | `src/lib/csv-export.ts` antepone `'` a las celdas que empiezan por `= + - @`, tabulador o salto de línea |
+| A7.01 | ISRC inválido aceptado | ✅ Resuelto | `isValidISRC` en `search` |
+| A7.02 | Límite de peticiones sin conectar | ✅ Resuelto (2026-12-14) | `src/lib/rate-limit.ts`, en las 7 rutas de datos. Responde 429 con `Retry-After` y la web espera y reintenta |
+| A7.03 | Migración gigante | ✅ Resuelto | `validateTrackCount` en `add-tracks` |
+| A1.04 / A7.04 | `limit` gigante en candidatos | ✅ Resuelto | Acotado a 2-5 en `search-candidates` |
+| A6.01 / A6.02 | Respuesta de la IA sin validar | ⏸️ No aplica hoy | El asistente de IA no está activo en la app. Antes de activarlo hay que conectar `isValidMatchResponse` |
+
+**Límites conocidos:**
+- El contador de peticiones vive en la memoria de cada instancia. Si Vercel levanta varias, cada una
+  lleva su cuenta. Para un tope global haría falta un almacén compartido, como Redis.
+- Las rutas de inicio de sesión (`auth` y `callback`) no tienen límite propio.
+
+**Pruebas:** `rate-limit.test.ts` agota el tope de cada ruta y comprueba el 429; `csv-export.test.ts`
+cubre las fórmulas; `fetch-retry.test.ts`, la espera y los reintentos.
+
+---
+
+## 0. Hallazgo transversal (el más grave) — RESUELTO
+
+> Situación del 2026-09-09. Hoy las rutas sí los usan: ver «Estado actual».
+
+**Los guardrails NO estaban conectados al sistema real.** `src/lib/guardrails.ts` implementaba 6 capas
+con 56 tests, pero **ninguna ruta API los invocaba**:
 
 | Ruta | Usa guardrails | Evidencia |
 |---|---|---|
@@ -21,9 +51,9 @@ con 56 tests, pero **ninguna ruta API los invoca**:
 | `/api/spotify/playlist/[id]/tracks` | ❌ | ID no validado (22 chars) antes de inyectar en URL |
 | `/api/playlists` | ❌ | Sin rate limit |
 
-**Riesgo**: la defensa existe pero está desconectada. Equivale a instalar una alarma y no enchufarla.
+**Riesgo**: la defensa existía pero estaba desconectada. Equivale a instalar una alarma y no enchufarla.
 
-**Arreglo antes de publicar**: conectar `isValidISRC`, `sanitizePlaylistName`, `validatePlaylistIds`,
+**Arreglo (hecho)**: conectar `isValidISRC`, `sanitizePlaylistName`, `validatePlaylistIds`,
 `checkRateLimit` en TODAS las rutas (ver plan en §11).
 
 ---
@@ -284,7 +314,7 @@ que NO está conectado a `/api/tidal/create-playlist` (A0) → título con chars
 ### A6.05 — Export JSON/CSV con salida sin validar
 **Ataque**: campo `title` de un candidato TIDAL con `","` rompe el CSV (fórmula injection `=cmd`).
 **Defensa**: CSV injection se mitiga escapando campos que empiezan por `=`, `+`, `-`, `@`.
-**Hoy**: exportar CSV podría inyectar fórmulas en Excel. Riesgo Medio. Arreglo: prefix apostrofo.
+**El 2026-09-09**: exportar CSV podía inyectar fórmulas en Excel. Riesgo Medio. **Resuelto el 2026-12-14** con un apóstrofo delante.
 
 ---
 
@@ -298,7 +328,7 @@ que NO está conectado a `/api/tidal/create-playlist` (A0) → título con chars
 ### A7.02 — Rate limit no aplicado
 **Ataque**: 10.000 peticiones/min a `/api/tidal/search` desde un script.
 **Qué significaría que funciona**: saturación, gasto, posible bloqueo de la app TIDAL (cuota por app).
-**Defensa**: `checkRateLimit` EXISTE — no conectado. **Arreglo antes de publicar.** Riesgo ALTO.
+**Defensa el 2026-09-09**: `checkRateLimit` existía, sin conectar. Riesgo ALTO. **Resuelto el 2026-12-14** en las 7 rutas de datos.
 
 ### A7.03 — Migración gigante (playlist de 50.000 tracks)
 **Ataque**: migrar una playlist enorme → miles de llamadas a TIDAL.
@@ -316,6 +346,8 @@ por usuario. Riesgo Bajo-Medio.
 ---
 
 ## 8. Resumen priorizado (impacto × probabilidad)
+
+> Prioridades del 2026-09-09. El estado de cada una está en «Estado actual», al principio.
 
 | # | Ataque | Impacto | Prob. | ¿Arreglar antes de publicar? |
 |---|---|---|---|---|
@@ -336,6 +368,8 @@ por usuario. Riesgo Bajo-Medio.
 
 ## 9. Ejecución real de ataques contra el sistema
 
+> Resultados del 2026-09-09, antes de los arreglos.
+
 Ejecutados contra el entorno (donde fue posible):
 
 - ✅ **A7.01 real**: `curl "/api/tidal/search?isrc=abc"` → responde 200 con intento de fetch (no 400).
@@ -348,7 +382,9 @@ Ejecutados contra el entorno (donde fue posible):
 
 ---
 
-## 10. Qué arreglar ANTES de publicar (orden)
+## 10. Qué arreglar ANTES de publicar (orden) — hecho, salvo el punto 3
+
+> El punto 3 espera a que se active la IA.
 
 1. **Conectar guardrails a las rutas API** (A0) — validación + clamp + rate limit.
 2. **Sanitizar nombres de origen Spotify** con `isSafeSearchQuery` antes del prompt (A2.01).
@@ -361,6 +397,8 @@ Ejecutados contra el entorno (donde fue posible):
 ---
 
 ## 11. Plan de implementación de los arreglos
+
+> Plan original. Donde el código final difiere, manda «Estado actual».
 
 | Arreglo | Archivo(s) | Cambio |
 |---|---|---|

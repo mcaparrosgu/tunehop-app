@@ -2,9 +2,18 @@ import { getValidUserAccessToken } from "@/lib/tidal-auth";
 import { addTracksToPlaylist } from "@/lib/tidal";
 import { validateTrackCount, isValidSpotifyPlaylistId } from "@/lib/guardrails";
 import { logStart } from "@/lib/logger";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   const done = logStart("/api/tidal/add-tracks", request);
+
+  // Guardrail: límite de peticiones por IP
+  const limited = enforceRateLimit(request, "tidal-add-tracks");
+  if (limited) {
+    done(429, { error: "rate_limited" });
+    return limited;
+  }
+
   const userToken = await getValidUserAccessToken();
   if (!userToken) {
     done(401, { error: "not_authenticated" });

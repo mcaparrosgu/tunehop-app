@@ -1,9 +1,18 @@
 import { searchTrackCandidates } from "@/lib/tidal";
 import { isSafeSearchQuery, validateCandidates } from "@/lib/guardrails";
 import { logStart } from "@/lib/logger";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function GET(request: Request) {
   const done = logStart("/api/tidal/search-candidates", request);
+
+  // Guardrail: límite de peticiones por IP
+  const limited = enforceRateLimit(request, "tidal-search-candidates");
+  if (limited) {
+    done(429, { error: "rate_limited" });
+    return limited;
+  }
+
   const url = new URL(request.url);
   const name = url.searchParams.get("name");
   const artist = url.searchParams.get("artist");

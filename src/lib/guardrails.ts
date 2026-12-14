@@ -114,6 +114,10 @@ export function checkRateLimit(
   const record = rateLimitStore.get(key);
 
   if (!record || now > record.resetAt) {
+    // Evita que la memoria crezca sin fin: fuera las entradas caducadas
+    if (rateLimitStore.size > 1000) {
+      for (const [k, r] of rateLimitStore) if (now > r.resetAt) rateLimitStore.delete(k);
+    }
     const resetAt = now + windowMs;
     rateLimitStore.set(key, { count: 1, resetAt });
     return { allowed: true, remaining: maxRequests - 1, resetAt };

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import Button from "@/components/Button";
+import { toCsv } from "@/lib/csv-export";
+import { fetchWithRetry } from "@/lib/fetch-retry";
 
 interface NotFoundTrack {
   name: string;
@@ -138,42 +140,22 @@ export default function Migrando() {
     }
   };
 
-  const searchWithBackoff = async (isrc: string, attempt: number = 0): Promise<Candidate | null> => {
-    const maxRetries = 3;
-    const res = await fetch(`/api/tidal/search?isrc=${isrc}`);
-
-    if (res.status === 429) {
-      if (attempt >= maxRetries) return null;
-      const retryAfter = res.headers.get("Retry-After");
-      const waitMs = retryAfter ? parseInt(retryAfter) * 1000 : Math.min(1000 * Math.pow(2, attempt), 8000);
-      await sleep(waitMs);
-      return searchWithBackoff(isrc, attempt + 1);
-    }
-
+  const toCandidate = async (res: Response): Promise<Candidate | null> => {
     if (!res.ok) return null;
     const data = await res.json();
     return data.tidalId ? { tidalId: data.tidalId, title: data.title ?? "", artist: data.artist ?? "" } : null;
   };
 
-  const searchNameWithBackoff = async (name: string, artist: string, attempt: number = 0): Promise<Candidate | null> => {
-    const maxRetries = 3;
-    const res = await fetch(`/api/tidal/search-by-name?name=${encodeURIComponent(name)}&artist=${encodeURIComponent(artist)}`);
+  const searchWithBackoff = async (isrc: string): Promise<Candidate | null> =>
+    toCandidate(await fetchWithRetry(`/api/tidal/search?isrc=${isrc}`));
 
-    if (res.status === 429) {
-      if (attempt >= maxRetries) return null;
-      const retryAfter = res.headers.get("Retry-After");
-      const waitMs = retryAfter ? parseInt(retryAfter) * 1000 : Math.min(1000 * Math.pow(2, attempt), 8000);
-      await sleep(waitMs);
-      return searchNameWithBackoff(name, artist, attempt + 1);
-    }
-
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.tidalId ? { tidalId: data.tidalId, title: data.title ?? "", artist: data.artist ?? "" } : null;
-  };
+  const searchNameWithBackoff = async (name: string, artist: string): Promise<Candidate | null> =>
+    toCandidate(
+      await fetchWithRetry(`/api/tidal/search-by-name?name=${encodeURIComponent(name)}&artist=${encodeURIComponent(artist)}`)
+    );
 
   const searchCandidatesBackoff = async (name: string, artist: string): Promise<Candidate[]> => {
-    const res = await fetch(`/api/tidal/search-candidates?name=${encodeURIComponent(name)}&artist=${encodeURIComponent(artist)}`);
+    const res = await fetchWithRetry(`/api/tidal/search-candidates?name=${encodeURIComponent(name)}&artist=${encodeURIComponent(artist)}`);
     if (!res.ok) return [];
     const data = await res.json();
     return Array.isArray(data.candidates) ? data.candidates : [];
@@ -188,7 +170,7 @@ export default function Migrando() {
       const batch = ids.slice(batchIndex * batchSize, (batchIndex + 1) * batchSize);
       setProgress({ stage: "adding", message: `${t("migrando.adding")} ${t("migrando.batch")} ${batchIndex + 1}/${Math.ceil(ids.length / batchSize)}`, current: batchIndex + 1, total: Math.ceil(ids.length / batchSize) });
 
-      const res = await fetch("/api/tidal/add-tracks", {
+      const res = await fetchWithRetry("/api/tidal/add-tracks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ playlistId, trackIds: batch }),
@@ -269,7 +251,7 @@ export default function Migrando() {
       for (let i = 0; i < playlistIds.length; i++) {
         if (signal.aborted) return;
         try {
-          const res = await fetch(`/api/spotify/playlist/${playlistIds[i]}/tracks`, { signal });
+          const res = await fetchWithRetry(`/api/spotify/playlist/${playlistIds[i]}/tracks`, { signal });
           if (res.ok) {
             const data = await res.json();
             if (data.tracks) {
@@ -387,7 +369,7 @@ export default function Migrando() {
       // Hay algo que añadir: crear playlist
       setProgress({ stage: "creating", message: t("migrando.creating"), current: 0, total: 1 });
 
-      const createRes = await fetch("/api/tidal/create-playlist", {
+      const createRes = await fetchWithRetry("/api/tidal/create-playlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -556,7 +538,7 @@ export default function Migrando() {
       ["Canción", "Artista", "ISRC", "Estado"],
       ...notMigrated.map((tr) => [tr.name, tr.artists.join("; "), tr.isrc, "no migrada"]),
     ];
-    const csv = rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
+    const csv = toCsv(rows);
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
