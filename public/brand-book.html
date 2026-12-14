@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TuneHop — Brand Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #FAFAFA; --bg-inv: #0A0A0A;
+  --fg: #0A0A0A; --fg-inv: #FAFAFA;
+  --accent: #FFC300; --accent-h: #E0A800; --accent-fg: #0A0A0A;
+  --error: #FF453A; --error-fg: #FAFAFA;
+  --warning: #FFCC00; --warning-fg: #0A0A0A;
+  --border: #E5E5E5; --border-inv: #2A2A2A;
+  --font-pri: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --r-sm: 4px; --r-md: 8px; --r-lg: 12px;
+  --m-fast: 150ms; --m-base: 200ms;
+  --easing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0A0A0A; --bg-inv: #FAFAFA; --fg: #FAFAFA; --fg-inv: #0A0A0A; --border: #2A2A2A; }
+}
+[data-theme="dark"] { --bg: #0A0A0A; --bg-inv: #FAFAFA; --fg: #FAFAFA; --fg-inv: #0A0A0A; --border: #2A2A2A; }
+[data-theme="light"] { --bg: #FAFAFA; --bg-inv: #0A0A0A; --fg: #0A0A0A; --fg-inv: #FAFAFA; --border: #E5E5E5; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-pri); background: var(--bg); color: var(--fg); line-height: 1.6; transition: background var(--m-base), color var(--m-base); }
+.skip-link { position: absolute; top: -100%; left: 16px; padding: 8px 16px; background: var(--accent); color: var(--accent-fg); border-radius: var(--r-sm); z-index: 100; }
+.skip-link:focus { top: 16px; }
+header.topbar { position: sticky; top: 0; z-index: 90; display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.topbar .wordmark { font-size: 1.1rem; color: var(--fg); }
+.glifo { width: 32px; height: 32px; display: inline-block; vertical-align: middle; animation: hop 2s var(--easing) infinite; }
+.glifo-solo .glifo { width: 56px; height: 56px; }
+@keyframes hop { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+.theme-toggle { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: border-color var(--m-fast); }
+.theme-toggle:hover { border-color: var(--accent); }
+main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+section { margin-bottom: 56px; scroll-margin-top: 80px; }
+.sec-title { font-size: clamp(1.6rem, 3vw + 0.5rem, 2.2rem); font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
+.sec-sub { opacity: 0.6; margin-bottom: 24px; font-size: 0.95rem; }
+.sec-h3 { font-size: 1.05rem; font-weight: 600; margin: 32px 0 14px; }
+.nota { font-size: 0.85rem; opacity: 0.7; margin-top: 14px; border-left: 3px solid var(--accent); padding-left: 12px; }
+code { font-family: var(--font-mono); font-size: 0.85em; padding: 2px 6px; border-radius: 4px; }
+/* PALETA */
+.paleta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.paleta-card { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; transition: transform var(--m-fast), box-shadow var(--m-fast); }
+.paleta-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.1); }
+.swatch { height: 90px; position: relative; }
+.copy-hex { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 6px; border: none; background: rgba(255,255,255,0.25); color: inherit; cursor: pointer; font-size: 14px; transition: background var(--m-fast); }
+.copy-hex:hover { background: rgba(255,255,255,0.5); }
+.paleta-info { padding: 12px 14px; }
+.paleta-info h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+.paleta-info code { font-size: 0.8rem; background: var(--border); }
+.paleta-info p { font-size: 0.78rem; opacity: 0.65; margin-top: 6px; line-height: 1.4; }
+/* LOGO */
+.logo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.logo-card { border-radius: var(--r-md); padding: 32px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.logo-label { font-size: 0.78rem; opacity: 0.65; }
+.wordmark { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.02em; display: inline-flex; align-items: baseline; }
+.wordmark .glifo { width: 0.78em; height: 0.78em; vertical-align: baseline; }
+/* TIPOGRAFÍA */
+.tipo-card { border-radius: var(--r-md); padding: 20px; }
+.tipo-display { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.tipo-h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.6rem, 3vw + 0.5rem, 2.2rem); font-weight: 700; line-height: 1.2; margin-top: 14px; }
+.tipo-h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.3; margin-top: 10px; }
+.tipo-body { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1rem, 0.5vw + 0.875rem, 1.125rem); line-height: 1.6; margin-top: 10px; }
+.tipo-sm { font-family: 'Space Grotesk', sans-serif; font-size: 0.875rem; margin-top: 10px; opacity: 0.75; }
+.tipo-xs { font-family: 'Space Grotesk', sans-serif; font-size: 0.75rem; margin-top: 8px; opacity: 0.55; }
+.tipo-mono { font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; margin-top: 10px; }
+.tipo-mono-lg { font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 600; }
+.pesos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+.peso { border-radius: var(--r-sm); padding: 12px; }
+.peso span { font-family: 'Space Grotesk', sans-serif; display: block; text-align: center; }
+.p-light { font-weight: 300; } .p-reg { font-weight: 400; } .p-med { font-weight: 500; } .p-semi { font-weight: 600; } .p-bold { font-weight: 700; }
+/* COMPONENTES */
+.btn-muestra { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 600; padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform var(--m-fast), box-shadow var(--m-fast); }
+.btn-primary-muestra { background: var(--accent); color: var(--accent-fg); }
+.btn-primary-muestra:hover { background: var(--accent-h); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,229,160,0.35); }
+.btn-primary-muestra:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-secondary-muestra { background: transparent; color: var(--fg); border: 1px solid var(--border); }
+.btn-secondary-muestra:hover { background: var(--bg-inv); color: var(--fg-inv); }
+.btn-destructive-muestra { background: var(--error); color: var(--error-fg); }
+.componentes-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.input-muestra { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; padding: 10px 14px; border-radius: 8px; width: 100%; transition: border-color var(--m-fast); }
+.input-muestra:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.badge-muestra { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; }
+.card-muestra { border-radius: 12px; padding: 18px; max-width: 480px; }
+/* USOS */
+.usos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.uso-card { border-radius: 12px; padding: 20px; }
+.uso-item { margin-top: 14px; }
+.uso-item p { font-size: 0.8rem; opacity: 0.7; margin-top: 6px; }
+.mini { border-radius: 8px; padding: 14px; display: flex; align-items: center; gap: 8px; }
+/* CHECKLIST */
+.checklist { display: grid; gap: 12px; }
+.checklist-grupo { border-radius: 8px; padding: 4px 18px; }
+.checklist-grupo summary { font-weight: 600; padding: 12px 0; cursor: pointer; }
+.checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0 6px 12px; font-size: 0.875rem; cursor: pointer; }
+.checklist-item input { width: 18px; height: 18px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; }
+/* TOKENS */
+.token-block { position: relative; border-radius: 8px; }
+.token-block pre { padding: 20px; border-radius: 8px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.7; }
+.copy-tokens { position: absolute; top: 10px; right: 10px; border: none; border-radius: 4px; padding: 6px 14px; font-family: var(--font-pri); font-weight: 600; font-size: 0.75rem; cursor: pointer; }
+/* RESUMEN */
+.resumen-card { border-radius: 16px; padding: 28px; }
+.tagline-big { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700; line-height: 1.25; }
+/* RESPONSIVE */
+@media (max-width: 800px) {
+  .usos-grid { grid-template-columns: 1fr; }
+  main { padding: 24px 16px 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+@media print {
+  header.topbar { position: static; }
+  .theme-toggle, .copy-hex, .copy-tokens { display: none; }
+}
+</style>
+</head>
+<body>
+<a href="#resumen" class="skip-link">Saltar al contenido</a>
+<header class="topbar">
+  <span class="wordmark">Tune<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="glifo" aria-hidden="true">
+  <path d="M4 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M4 12 Q12 2 20 12" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+</svg>op</span>
+  <nav aria-label="Secciones" style="display:flex;gap:4px;flex-wrap:wrap;margin-left:12px">
+    <a href="#resumen" style="color:var(--fg);opacity:0.7;font-size:0.8rem;text-decoration:none;padding:4px 8px">Resumen</a>
+    <a href="#paleta" style="color:var(--fg);opacity:0.7;font-size:0.8rem;text-decoration:none;padding:4px 8px">Paleta</a>
+    <a href="#logo" style="color:var(--fg);opacity:0.7;font-size:0.8rem;text-decoration:none;padding:4px 8px">Logo</a>
+    <a href="#tipografia" style="color:var(--fg);opacity:0.7;font-size:0.8rem;text-decoration:none;padding:4px 8px">Tipografía</a>
+    <a href="#componentes" style="color:var(--fg);opacity:0.7;font-size:0.8rem;text-decoration:none;padding:4px 8px">Componentes</a>
+    <a href="#usos" style="color:var(--fg);opacity:0.7;font-size:0.8rem;text-decoration:none;padding:4px 8px">Usos</a>
+    <a href="#checklist" style="color:var(--fg);opacity:0.7;font-size:0.8rem;text-decoration:none;padding:4px 8px">Checklist</a>
+    <a href="#tokens" style="color:var(--fg);opacity:0.7;font-size:0.8rem;text-decoration:none;padding:4px 8px">Tokens</a>
+  </nav>
+  <button class="theme-toggle" id="themeToggle" aria-label="Alternar modo oscuro/claro" title="Modo oscuro/claro">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</header>
+<main>
+  
+<section id="resumen">
+  <h2 class="sec-title">Resumen ejecutivo</h2>
+  <p class="sec-sub">Quién es TuneHop, en un vistazo</p>
+  
+    <div class="resumen-card" style="border:1px solid #E5E5E5;background:#FAFAFA">
+      <div class="resumen-head" style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <span class="wordmark" style="font-size:2rem">Tune<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="glifo" aria-hidden="true">
+  <path d="M4 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M4 12 Q12 2 20 12" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+</svg>op</span>
+      </div>
+      <p class="tagline-big" style="color:#0A0A0A">Tu música, donde pagan mejor. <span style="color:#FFC300">En minutos.</span></p>
+      <p style="color:#0A0A0A;opacity:0.85;margin-top:12px">TuneHop migra playlists de Spotify a TIDAL usando códigos universales ISRC: solo lee tu Spotify, solo escribe en TIDAL, procesa todo en tu sesión y borra todo al cerrar. Sin email, sin tarjeta, sin cuenta.</p>
+      <div class="arquetipos" style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+        <span class="badge-muestra" style="background:#0A0A0A15;color:#0A0A0A;border:1px solid #FFC300">🧭 Explorador — libertad de movimiento</span>
+        <span class="badge-muestra" style="background:#0A0A0A15;color:#0A0A0A;border:1px solid #FFC300">🧠 Sabio — verdad y criterio</span>
+        <span class="badge-muestra" style="background:#0A0A0A15;color:#0A0A0A;border:1px solid #FFC300">✨ Personalidad: Libre · Honesta · Con criterio · Ligera</span>
+      </div>
+    </div>
+    
+</section>
+
+<section id="paleta">
+  <h2 class="sec-title">Paleta de color</h2>
+  <p class="sec-sub">Mínima, semántica, WCAG AA verificada. Clic en ⧉ para copiar el hex.</p>
+  <div class="paleta-grid">
+        <div class="paleta-card">
+          <div class="swatch" style="background:#0A0A0A" data-hex="#0A0A0A">
+            <button class="copy-hex" onclick="copiarHex('#0A0A0A', this)" title="Copiar #0A0A0A">⧉</button>
+          </div>
+          <div class="paleta-info">
+            <h4>Negro profundo</h4>
+            <code>#0A0A0A</code>
+            <p>Fondo dark · texto light · wordmark</p>
+          </div>
+        </div>
+        <div class="paleta-card">
+          <div class="swatch" style="background:#FAFAFA" data-hex="#FAFAFA">
+            <button class="copy-hex" onclick="copiarHex('#FAFAFA', this)" title="Copiar #FAFAFA">⧉</button>
+          </div>
+          <div class="paleta-info">
+            <h4>Blanco puro</h4>
+            <code>#FAFAFA</code>
+            <p>Fondo light · texto dark · espacio</p>
+          </div>
+        </div>
+        <div class="paleta-card">
+          <div class="swatch" style="background:#FFC300" data-hex="#FFC300">
+            <button class="copy-hex" onclick="copiarHex('#FFC300', this)" title="Copiar #FFC300">⧉</button>
+          </div>
+          <div class="paleta-info">
+            <h4>Teal eléctrico (Acento)</h4>
+            <code>#FFC300</code>
+            <p>SOLO CTA primario (texto negro), focus, glifo</p>
+          </div>
+        </div>
+        <div class="paleta-card">
+          <div class="swatch" style="background:#E0A800" data-hex="#E0A800">
+            <button class="copy-hex" onclick="copiarHex('#E0A800', this)" title="Copiar #E0A800">⧉</button>
+          </div>
+          <div class="paleta-info">
+            <h4>Teal hover</h4>
+            <code>#E0A800</code>
+            <p>Hover/active CTA · focus visible</p>
+          </div>
+        </div>
+        <div class="paleta-card">
+          <div class="swatch" style="background:#FF453A" data-hex="#FF453A">
+            <button class="copy-hex" onclick="copiarHex('#FF453A', this)" title="Copiar #FF453A">⧉</button>
+          </div>
+          <div class="paleta-info">
+            <h4>Rojo funcional</h4>
+            <code>#FF453A</code>
+            <p>Solo errores destructivos · botón Eliminar</p>
+          </div>
+        </div>
+        <div class="paleta-card">
+          <div class="swatch" style="background:#FFCC00" data-hex="#FFCC00">
+            <button class="copy-hex" onclick="copiarHex('#FFCC00', this)" title="Copiar #FFCC00">⧉</button>
+          </div>
+          <div class="paleta-info">
+            <h4>Ámbar funcional</h4>
+            <code>#FFCC00</code>
+            <p>Revisión manual · atención requerida</p>
+          </div>
+        </div>
+        <div class="paleta-card">
+          <div class="swatch" style="background:#E5E5E5" data-hex="#E5E5E5">
+            <button class="copy-hex" onclick="copiarHex('#E5E5E5', this)" title="Copiar #E5E5E5">⧉</button>
+          </div>
+          <div class="paleta-info">
+            <h4>Gris 100 (bordes light)</h4>
+            <code>#E5E5E5</code>
+            <p>Divisores · inputs (modo claro)</p>
+          </div>
+        </div>
+        <div class="paleta-card">
+          <div class="swatch" style="background:#2A2A2A" data-hex="#2A2A2A">
+            <button class="copy-hex" onclick="copiarHex('#2A2A2A', this)" title="Copiar #2A2A2A">⧉</button>
+          </div>
+          <div class="paleta-info">
+            <h4>Gris 900 (bordes dark)</h4>
+            <code>#2A2A2A</code>
+            <p>Divisores · inputs (modo oscuro)</p>
+          </div>
+        </div></div>
+  <p class="nota"><strong>Regla de oro del Teal:</strong> solo como fondo de CTA primario (texto negro), anillo de focus, glifo decorativo e indicador de éxito. Nunca para texto, nunca en fondos grandes, nunca en degradados. Contraste del CTA teal+negro: <strong>10.2:1</strong> (WCAG AAA).</p>
+</section>
+
+<section id="logo">
+  <h2 class="sec-title">Logotipo — "El salto preciso"</h2>
+  <p class="sec-sub">Wordmark + glifo. El glifo nace de la pierna de la <em>h</em> de "hop".</p>
+  
+    <div class="logo-grid">
+      <div class="logo-card" style="background:#FAFAFA;border:1px solid #E5E5E5">
+        <span class="wordmark" style="color:#0A0A0A">Tune<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="glifo" aria-hidden="true">
+  <path d="M4 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M4 12 Q12 2 20 12" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+</svg>op</span>
+        <p class="logo-label">Principal — wordmark + glifo</p>
+      </div>
+      <div class="logo-card dark" style="background:#0A0A0A">
+        <span class="wordmark" style="color:#FAFAFA">Tune<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="glifo" aria-hidden="true">
+  <path d="M4 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M4 12 Q12 2 20 12" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+</svg>op</span>
+        <p class="logo-label" style="color:#FAFAFA">Sobre fondo negro</p>
+      </div>
+      <div class="logo-card" style="background:#FAFAFA;border:1px solid #E5E5E5">
+        <span class="glifo-solo"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="glifo" aria-hidden="true">
+  <path d="M4 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M4 12 Q12 2 20 12" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+</svg></span>
+        <p class="logo-label">Glifo solo — favicon / avatar (1:1)</p>
+      </div>
+      <div class="logo-card dark" style="background:#0A0A0A">
+        <span class="wordmark" style="color:#FAFAFA">Tune<span style="color:#FFC300">Hop</span></span>
+        <p class="logo-label" style="color:#FAFAFA">Acento solo en "Hop" (uso decorativo)</p>
+      </div>
+    </div>
+    <p class="nota"><strong>Regla del logo "Salto preciso":</strong> el glifo nace de la pierna derecha de la <em>h</em> de "hop" — se alarga, curva y aterriza en un punto preciso. Espacio de respeto: altura de la "T". Tamaño mínimo: 24px wordmark / 16px glifo.</p>
+    
+</section>
+
+<section id="tipografia">
+  <h2 class="sec-title">Tipografía</h2>
+  <p class="sec-sub">Space Grotesk (primaria) + JetBrains Mono (secundaria, solo código)</p>
+  
+    <h3 class="sec-h3">Space Grotesk — primaria (UI, hero, body)</h3>
+    <div class="tipo-card" style="border:1px solid #E5E5E5">
+      <div class="tipo-display" style="color:#0A0A0A">Tu música, donde pagan mejor.</div>
+      <div class="tipo-h1" style="color:#0A0A0A">Migra en minutos</div>
+      <div class="tipo-h2" style="color:#0A0A0A">Conecta tu Spotify y elige</div>
+      <div class="tipo-body" style="color:#0A0A0A">Lleva tus playlists a TIDAL con ISRC. Solo lectura en Spotify. Borrado real al cerrar la sesión.</div>
+      <div class="tipo-sm" style="color:#0A0A0A">Sin email · Sin tarjeta · Sin suscripción</div>
+      <div class="tipo-xs" style="color:#0A0A0A">© 2026 · Política de privacidad · Consentimiento RGPD</div>
+      <div class="tipo-mono" style="color:#0A0A0A">ISRC: USRC17608736 · JSON export</div>
+    </div>
+    <div class="pesos-grid">
+      <div class="peso" style="border:1px solid #E5E5E5"><span class="p-light">300 Light</span></div>
+      <div class="peso" style="border:1px solid #E5E5E5"><span class="p-reg">400 Regular</span></div>
+      <div class="peso" style="border:1px solid #E5E5E5"><span class="p-med">500 Medium</span></div>
+      <div class="peso" style="border:1px solid #E5E5E5"><span class="p-semi">600 SemiBold</span></div>
+      <div class="peso" style="border:1px solid #E5E5E5"><span class="p-bold">700 Bold</span></div>
+    </div>
+    <h3 class="sec-h3" style="margin-top:24px">JetBrains Mono — secundaria (solo código)</h3>
+    <div class="tipo-card" style="border:1px solid #E5E5E5">
+      <div class="tipo-mono-lg" style="color:#0A0A0A">ISRC USRC17608736</div>
+      <div class="tipo-mono" style="color:#0A0A0A">{"playlist": "Roadtrip 2026", "tracks": 42, "found": 0.97}</div>
+    </div>
+    <p class="nota"><strong>Regla:</strong> JetBrains Mono SOLO para ISRC, JSON, logs, código. Nunca en UI general.</p>
+    
+</section>
+
+<section id="componentes">
+  <h2 class="sec-title">Componentes</h2>
+  <p class="sec-sub">Elementos de UI con tokens reales: botones, inputs, badges, tarjetas</p>
+  
+    <h3 class="sec-h3">Botones</h3>
+    <div class="componentes-row">
+      <button class="btn-muestra btn-primary-muestra">Conectar con Spotify</button>
+      <button class="btn-muestra btn-secondary-muestra">Reintentar</button>
+      <button class="btn-muestra btn-destructive-muestra">Eliminar mis datos</button>
+      <button class="btn-muestra btn-primary-muestra" disabled>Migrando…</button>
+    </div>
+    <div class="componentes-row" style="margin-top:16px">
+      <span class="btn-muestra" style="padding:0;background:none;color:#0A0A0A;border:none">Focus visible:</span>
+      <button class="btn-muestra btn-primary-muestra focus-demo" style="outline:2px solid #FFC300;outline-offset:2px">Teal focus ring</button>
+    </div>
+    <h3 class="sec-h3" style="margin-top:24px">Inputs</h3>
+    <div class="componentes-row" style="align-items:flex-start;flex-wrap:wrap;gap:16px">
+      <div style="flex:1;min-width:220px">
+        <label class="tipo-sm" style="color:#0A0A0A;display:block;margin-bottom:6px;font-size:0.875rem">Buscar playlist</label>
+        <input type="text" class="input-muestra" placeholder="Ej: Roadtrip 2026" style="border:1px solid #E5E5E5;background:#FAFAFA;color:#0A0A0A">
+      </div>
+      <div style="flex:1;min-width:220px">
+        <label class="tipo-sm" style="color:#0A0A0A;display:block;margin-bottom:6px;font-size:0.875rem">Input con focus (teal)</label>
+        <input type="text" class="input-muestra" value="Focus activo" style="border:1px solid #FFC300;background:#FAFAFA;color:#0A0A0A;box-shadow:0 0 0 3px rgba(0,229,160,0.2)">
+      </div>
+    </div>
+    <h3 class="sec-h3" style="margin-top:24px">Badges y estados</h3>
+    <div class="componentes-row">
+      <span class="badge-muestra ok" style="color:#FFC300;background:rgba(0,229,160,0.1)">✓ Migrada</span>
+      <span class="badge-muestra warn" style="color:#0A0A0A;background:#FFCC00">⚠ Revisión manual</span>
+      <span class="badge-muestra err" style="color:#FAFAFA;background:#FF453A">✕ No encontrada</span>
+      <span class="badge-muestra" style="color:#0A0A0A;border:1px solid #E5E5E5">3 de 200</span>
+    </div>
+    <h3 class="sec-h3" style="margin-top:24px">Tarjeta de playlist (estado hover = borde teal)</h3>
+    <div class="card-muestra" style="border:1px solid #E5E5E5;background:#FAFAFA">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,#FFC300,#0e6b52);flex-shrink:0"></div>
+        <div style="flex:1">
+          <div class="tipo-h2" style="font-size:1rem;font-weight:600;color:#0A0A0A">Indie Chill Vibes</div>
+          <div class="tipo-sm" style="font-size:0.8125rem;color:#0A0A0A;opacity:0.6">152 canciones · por ti</div>
+        </div>
+        <span class="badge-muestra ok" style="color:#FFC300;background:rgba(0,229,160,0.1)">✓ Migrada</span>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+        <button class="btn-muestra btn-secondary-muestra" style="padding:6px 14px;font-size:0.8125rem">Ver</button>
+        <button class="btn-muestra btn-primary-muestra" style="padding:6px 14px;font-size:0.8125rem">Migrar</button>
+      </div>
+    </div>
+    <div style="height:1px"></div>
+    
+</section>
+
+<section id="usos">
+  <h2 class="sec-title">Usos correctos e incorrectos</h2>
+  <p class="sec-sub">La diferencia entre aplicar bien la marca y romperla</p>
+  
+    <div class="usos-grid">
+      <div class="uso-card ok-card" style="border:1px solid #E5E5E5">
+        <h4 style="color:#FFC300">✓ CORRECTO</h4>
+        <div class="uso-item">
+          <div class="mini" style="background:#0A0A0A;color:#FAFAFA">
+            <span class="wordmark" style="font-size:1.4rem">Tune<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="glifo" aria-hidden="true">
+  <path d="M4 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 3 V21" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+  <path d="M4 12 Q12 2 20 12" fill="none" stroke="#FFC300" stroke-width="3" stroke-linecap="round"/>
+</svg>op</span>
+          </div>
+          <p>Wordmark sobre negro, espacio limpio</p>
+        </div>
+        <div class="uso-item">
+          <button class="btn-muestra btn-primary-muestra" style="padding:10px 20px">Conectar · texto negro</button>
+          <p>CTA teal + texto negro = WCAG 10.2:1</p>
+        </div>
+        <div class="uso-item">
+          <div class="mini" style="background:#0A0A0A">
+            <span style="font-size:0.9rem;color:#FAFAFA">ISRC <code style="color:#FFC300">USRC17608736</code></span>
+          </div>
+          <p>JetBrains Mono solo para códigos</p>
+        </div>
+      </div>
+      <div class="uso-card ko-card" style="border:1px solid #FF453A">
+        <h4 style="color:#FF453A">✕ INCORRECTO</h4>
+        <div class="uso-item">
+          <div class="mini" style="background:#FAFAFA;border:1px solid #E5E5E5">
+            <span style="color:#0A0A0A;font-size:1.4rem;font-family:'Space Grotesk',sans-serif">TuneHop</span>
+            <span style="font-size:2.2rem;line-height:1;margin-left:8px;color:#FF453A">♪</span>
+          </div>
+          <p><s>Nota musical como logo</s> — cliché de categoría</p>
+        </div>
+        <div class="uso-item">
+          <button class="btn-muestra" style="background:#FAFAFA;color:#FFC300;border:1px solid #E5E5E5">Conectar · texto teal</button>
+          <p><s>Texto en teal sobre blanco</s> — contraste 1.9:1, falla WCAG</p>
+        </div>
+        <div class="uso-item">
+          <div class="mini" style="background:#FAFAFA;border:1px solid #E5E5E5">
+            <span style="color:#0A0A0A;font-family:'JetBrains Mono',monospace;font-size:1rem">TuneHop — migración de biblioteca musical a plataforma destino</span>
+          </div>
+          <p><s>JetBrains Mono en cuerpo + palabras prohibidas</s></p>
+        </div>
+      </div>
+    </div>
+    
+</section>
+
+<section id="checklist">
+  <h2 class="sec-title">Checklist de coherencia</h2>
+  <p class="sec-sub">Revisa cualquier pieza nueva antes de publicarla (se guarda tu progreso)</p>
+  <div class="checklist"><details class="checklist-grupo" style="border:1px solid #E5E5E5"><summary>Identidad visual</summary><label class="checklist-item"><input type="checkbox"><span>Logo: variante correcta (wordmark+glifo / solo glifo) + espacio de respeto</span></label><label class="checklist-item"><input type="checkbox"><span>Paleta: solo Negro, Blanco, Teal (acento), Rojo error, Ámbar warning, Grises</span></label><label class="checklist-item"><input type="checkbox"><span>Teal: solo CTA primario (texto negro), focus ring, glifo, éxito — nunca texto</span></label><label class="checklist-item"><input type="checkbox"><span>Tipografía: Space Grotesk (UI/hero/body) + JetBrains Mono (solo código/ISRC)</span></label><label class="checklist-item"><input type="checkbox"><span>Contraste WCAG AA verificado en todos los pares texto/fondo</span></label><label class="checklist-item"><input type="checkbox"><span>Iconografía: monolineal 2px, currentColor, Teal solo éxito/activo</span></label><label class="checklist-item"><input type="checkbox"><span>Motion: easing hop (ease-out-expo), respeta prefers-reduced-motion</span></label></details><details class="checklist-grupo" style="border:1px solid #E5E5E5"><summary>Identidad verbal</summary><label class="checklist-item"><input type="checkbox"><span>Tono: cercano sin confianzudo / serio en promesa-ligero en forma / experto invisible</span></label><label class="checklist-item"><input type="checkbox"><span>Mensaje N1 visible en hero / primer párrafo / asunto email</span></label><label class="checklist-item"><input type="checkbox"><span>Cero palabras prohibidas (transfer, sync, gratis, seguro, fácil, mejor, huir, plataforma destino)</span></label><label class="checklist-item"><input type="checkbox"><span>Claims regulados: solo si tienen base de pruebas actualizada y revisión legal</span></label></details><details class="checklist-grupo" style="border:1px solid #E5E5E5"><summary>Legal / Técnico</summary><label class="checklist-item"><input type="checkbox"><span>Dominio tunehop.com apuntando a producción</span></label><label class="checklist-item"><input type="checkbox"><span>Handles @tunehop reservados en redes relevantes</span></label><label class="checklist-item"><input type="checkbox"><span>Política de privacidad / Términos revisados por abogado</span></label><label class="checklist-item"><input type="checkbox"><span>Repo público con licencia MIT (si se usa claim 'código abierto')</span></label><label class="checklist-item"><input type="checkbox"><span>Auditoría borrado real RGPD documentada</span></label></details><details class="checklist-grupo" style="border:1px solid #E5E5E5"><summary>Calidad</summary><label class="checklist-item"><input type="checkbox"><span>Test en móvil + desktop + dark/light mode</span></label><label class="checklist-item"><input type="checkbox"><span>Navegación teclado completa + focus visible</span></label><label class="checklist-item"><input type="checkbox"><span>Textos en español (i18n), sin anglicismos en UI</span></label><label class="checklist-item"><input type="checkbox"><span>Sin console errors / warnings en build</span></label></details></div>
+</section>
+
+<section id="tokens">
+  <h2 class="sec-title">Tokens de diseño</h2>
+  <p class="sec-sub">Fuente única de verdad — copia y pega donde lo necesites</p>
+  
+    <div class="token-block" style="border:1px solid #E5E5E5">
+      <button class="copy-tokens" onclick="copiarTokens(this)" style="background:#FFC300;color:#0A0A0A">Copiar JSON</button>
+      <pre style="background:#0A0A0A;color:#FAFAFA"><code id="tokens-json">{
+  &quot;color&quot;: {
+    &quot;bg&quot;: &quot;#FAFAFA&quot;,
+    &quot;bgInverse&quot;: &quot;#0A0A0A&quot;,
+    &quot;fg&quot;: &quot;#0A0A0A&quot;,
+    &quot;fgInverse&quot;: &quot;#FAFAFA&quot;,
+    &quot;accent&quot;: &quot;#FFC300&quot;,
+    &quot;accentHover&quot;: &quot;#E0A800&quot;,
+    &quot;accentFg&quot;: &quot;#0A0A0A&quot;,
+    &quot;error&quot;: &quot;#FF453A&quot;,
+    &quot;errorFg&quot;: &quot;#FAFAFA&quot;,
+    &quot;warning&quot;: &quot;#FFCC00&quot;,
+    &quot;warningFg&quot;: &quot;#0A0A0A&quot;,
+    &quot;border&quot;: &quot;#E5E5E5&quot;,
+    &quot;borderInverse&quot;: &quot;#2A2A2A&quot;,
+    &quot;focus&quot;: &quot;#FFC300&quot;
+  },
+  &quot;font&quot;: {
+    &quot;primary&quot;: &quot;Space Grotesk&quot;,
+    &quot;mono&quot;: &quot;JetBrains Mono&quot;,
+    &quot;display&quot;: &quot;clamp(2.5rem, 5vw + 1rem, 4rem)&quot;,
+    &quot;h1&quot;: &quot;clamp(1.75rem, 3vw + 1rem, 2.5rem)&quot;,
+    &quot;h2&quot;: &quot;clamp(1.375rem, 2vw + 0.75rem, 1.75rem)&quot;,
+    &quot;body&quot;: &quot;clamp(1rem, 0.5vw + 0.875rem, 1.125rem)&quot;,
+    &quot;sm&quot;: &quot;0.875rem&quot;,
+    &quot;xs&quot;: &quot;0.75rem&quot;
+  },
+  &quot;spacing&quot;: {
+    &quot;base&quot;: &quot;4px&quot;,
+    &quot;scale&quot;: [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64
+    ]
+  },
+  &quot;radius&quot;: {
+    &quot;sm&quot;: &quot;4px&quot;,
+    &quot;md&quot;: &quot;8px&quot;,
+    &quot;lg&quot;: &quot;12px&quot;,
+    &quot;full&quot;: &quot;9999px&quot;
+  },
+  &quot;motion&quot;: {
+    &quot;fast&quot;: &quot;150ms&quot;,
+    &quot;base&quot;: &quot;200ms&quot;,
+    &quot;slow&quot;: &quot;300ms&quot;,
+    &quot;easing&quot;: &quot;cubic-bezier(0.25, 0.46, 0.45, 0.94)&quot;
+  }
+}</code></pre>
+    </div>
+    <p class="nota">Fuente única: también en <code>src/app/globals.css</code> y en <code>docs/marketing/08-manual-marca.md</code> §7.</p>
+    
+</section>
+
+  <footer style="text-align:center;opacity:0.55;font-size:0.8rem;margin-top:48px;border-top:1px solid var(--border);padding-top:24px">
+    <p>TuneHop Brand Book · Fase A (Cimientos de marca) · 2026-09-11</p>
+    <p style="margin-top:6px">Este manual no sustituye revisión legal profesional. Claims regulados pendientes de abogado (Paso 8).</p>
+  </footer>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Tema
+  var toggle = document.getElementById('themeToggle');
+  var html = document.documentElement;
+  var saved = localStorage.getItem('th-theme');
+  if (saved) html.setAttribute('data-theme', saved);
+  toggle.addEventListener('click', function() {
+    var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('th-theme', next);
+  });
+
+  // Checklist persistente
+  var cbs = document.querySelectorAll('.checklist-item input');
+  cbs.forEach(function(cb) {
+    var key = 'th-cl-' + cb.parentElement.parentElement.querySelector('summary').textContent.trim() + '-' + cb.nextElementSibling.textContent.trim();
+    if (localStorage.getItem(key) === '1') cb.checked = true;
+    cb.addEventListener('change', function() { localStorage.setItem(key, cb.checked ? '1' : '0'); });
+  });
+
+  // Botones de navegación lateral (anclas)
+  document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      var t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); history.pushState(null,'',a.getAttribute('href')); }
+    });
+  });
+});
+
+function copiarHex(hex, btn) {
+  navigator.clipboard.writeText(hex).then(function() {
+    btn.textContent = '✓';
+    setTimeout(function() { btn.textContent = '⧉'; }, 1200);
+  });
+}
+
+function copiarTokens(btn) {
+  var code = document.getElementById('tokens-json');
+  navigator.clipboard.writeText(code.textContent).then(function() {
+    btn.textContent = '¡Copiado!';
+    setTimeout(function() { btn.textContent = 'Copiar JSON'; }, 1600);
+  });
+}
+</script>
+</body>
+</html>
