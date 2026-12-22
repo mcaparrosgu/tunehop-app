@@ -1,18 +1,26 @@
 # TuneHop
 
-**Producción: https://tunehop.vercel.app**
+**Pruébala: https://tunehop.vercel.app**
 
-Migra tus playlists de Spotify a TIDAL con un clic.
+Copia tus playlists de Spotify a TIDAL.
+
+![Pantalla de inicio de TuneHop](docs/img/tunehop-inicio.png)
+
+**Estado:** en desarrollo. Subiendo la playlist en un archivo la puede usar cualquiera; con la cuenta de Spotify, 5 personas, el límite de su API.
+
+**Quién hizo qué:** la idea y las decisiones son mías; el código lo escribe Claude Code.
 
 ## Qué es
 
-TuneHop es una aplicación web que permite a cualquier persona con cuenta de Spotify migrar sus playlists a TIDAL, la plataforma que paga mejor a los artistas.
+TuneHop es una aplicación web que copia playlists de Spotify a TIDAL. Empareja las canciones por su código universal (ISRC) y no por el título.
 
-El proceso es simple:
-1. Conecta tu cuenta de Spotify
-2. Selecciona las playlists que quieres migrar
+Cómo se usa, sin conectar Spotify:
+1. Exporta tu playlist a un archivo CSV con Exportify
+2. [Súbelo a TuneHop](https://tunehop.vercel.app/es/archivo)
 3. Conecta tu cuenta de TIDAL
-4. La app busca las canciones por código universal (ISRC) y las copia
+4. TuneHop busca las canciones, crea la playlist y te dice cuáles no ha encontrado
+
+![Pantalla para subir la playlist en un archivo](docs/img/tunehop-archivo.png)
 
 Tus datos se borran al cerrar la sesión. No guardamos nada.
 
@@ -22,9 +30,9 @@ La API de Spotify limita las apps en **modo desarrollo a 5 usuarios** y la cuota
 
 | Puerta | Entrada | ¿Usa la API de Spotify? | Estado |
 |---|---|---|---|
-| 1. Beta cerrada | Login de Spotify (máx. 5 personas) | Sí | Funciona |
+| 1. Cuenta de Spotify | Login de Spotify (máx. 5 personas) | Sí | Funciona |
 | 2. Autoalojado (tu propia app) | Login con tu Client ID | Sí (la tuya) | Pendiente |
-| 4. Archivo | Subes un CSV/JSON exportado | **No** | Pendiente (prioridad) |
+| 4. Archivo | Subes un CSV exportado | **No** | Funciona, abierta a cualquiera |
 | 5. Playlist pública | Enlace público, sin login | Sí (datos públicos) | Pendiente |
 | 6. Open source autoalojado | = puerta 2 + guía | Sí | Pendiente |
 
@@ -32,7 +40,7 @@ Detalle y plan en [`docs/tech-decision-puertas.md`](docs/tech-decision-puertas.m
 
 ## Requisitos
 
-- Node.js 18 o superior
+- Node.js 20.9 o superior
 - npm o yarn
 - Cuenta en Spotify Developer Dashboard
 - Cuenta en TIDAL Developer Portal (developer.tidal.com)
@@ -71,7 +79,7 @@ Rellena `.env.local` con tus claves reales:
 
 **NUNCA subas `.env.local` a git.** Ya está en `.gitignore`.
 
-## Despliegue en producción
+## Desplegar tu propia copia en Vercel
 
 1. Sube el código a GitHub
 2. Conecta el repositorio a [Vercel](https://vercel.com)
@@ -83,7 +91,3 @@ Rellena `.env.local` con tus claves reales:
 - [Next.js](https://nextjs.org/) — Framework de React
 - [TypeScript](https://www.typescriptlang.org/) — JavaScript con tipos
 - [Tailwind CSS](https://tailwindcss.com/) — Estilos
-
-## Licencia
-
-MIT
